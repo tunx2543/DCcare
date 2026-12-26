@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">เพื่อนสี่ขา</string>
+    <string name="nav_home">หน้าหลัก</string>
+    <string name="nav_symptoms">อาการ</string>
+    <string name="nav_knowledge">ความรู้</string>
+    <string name="nav_tools">เครื่องมือ</string>
+    <string name="species_all">ทั้งหมด</string>
+    <string name="species_dog">สุนัข</string>
+    <string name="species_cat">แมว</string>
+    <string name="disclaimer_title">ข้อควรทราบด้านสุขภาพ</string>
+    <string name="disclaimer_body">ข้อมูลภายในแอปจัดทำขึ้นเพื่อให้ความรู้และแนวทางการดูแลเบื้องต้นเท่านั้น ไม่สามารถใช้แทนการวินิจฉัยหรือการรักษาจากสัตวแพทย์ได้ หากสัตว์เลี้ยงมีอาการรุนแรงหรือไม่ดีขึ้น ควรพาไปพบสัตวแพทย์ทันที</string>
+</resources>
