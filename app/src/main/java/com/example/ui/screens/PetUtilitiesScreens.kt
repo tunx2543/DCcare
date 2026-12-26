@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -43,6 +45,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -50,12 +53,14 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -139,7 +144,7 @@ fun PetProfilesSubScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .cutePawBackground(),
+                .background(MaterialTheme.colorScheme.background),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 92.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -447,12 +452,14 @@ private fun PetProfileCard(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PetProfileEditorDialog(
     initial: PetProfileEntity?,
     onDismiss: () -> Unit,
     onSave: (PetProfileEntity) -> Unit
 ) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var name by remember { mutableStateOf(initial?.name ?: "") }
     var species by remember {
         mutableStateOf(if (initial?.species == "CAT") PetSpecies.CAT else PetSpecies.DOG)
@@ -470,145 +477,170 @@ private fun PetProfileEditorDialog(
     var notes by remember { mutableStateOf(initial?.notes ?: "") }
     var nameError by remember { mutableStateOf(false) }
 
-    AlertDialog(
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
-        title = {
+        sheetState = sheetState,
+        containerColor = MaterialTheme.colorScheme.background,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
             Text(
                 text = if (initial == null) "เพิ่มโปรไฟล์สัตว์เลี้ยง" else "แก้ไขข้อมูลน้อง${initial.name}",
-                style = MaterialTheme.typography.titleLarge
+                style = MaterialTheme.typography.headlineSmall
             )
-        },
-        text = {
-            Column(
+            OutlinedTextField(
+                value = name,
+                onValueChange = {
+                    name = it
+                    nameError = false
+                },
+                label = { Text("ชื่อสัตว์เลี้ยง *") },
+                isError = nameError,
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
+                    .testTag("pet_name_input")
+            )
+            SpeciesFilterRow(
+                selected = species,
+                onSelected = { species = it },
+                includeAll = false
+            )
+            OutlinedTextField(
+                value = breed,
+                onValueChange = { breed = it },
+                label = { Text("สายพันธุ์ (ไม่บังคับ)") },
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
-                    value = name,
-                    onValueChange = {
-                        name = it
-                        nameError = false
-                    },
-                    label = { Text("ชื่อสัตว์เลี้ยง *") },
-                    isError = nameError,
+                    value = ageText,
+                    onValueChange = { ageText = it },
+                    label = { Text("อายุ") },
+                    placeholder = { Text("เช่น 2 ปี") },
                     singleLine = true,
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.weight(1f)
+                )
+                OutlinedTextField(
+                    value = weightText,
+                    onValueChange = { weightText = it },
+                    label = { Text("น้ำหนัก (กก.)") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    singleLine = true,
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            OutlinedTextField(
+                value = vaccineDate,
+                onValueChange = { vaccineDate = it },
+                label = { Text("วัคซีนล่าสุด") },
+                placeholder = { Text("เช่น 12 ต.ค. 69") },
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                value = fleaDate,
+                onValueChange = { fleaDate = it },
+                label = { Text("หยดเห็บหมัด/หนอนหัวใจล่าสุด") },
+                placeholder = { Text("เช่น 1 ธ.ค. 69") },
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                value = dewormDate,
+                onValueChange = { dewormDate = it },
+                label = { Text("ถ่ายพยาธิล่าสุด") },
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                value = clinicName,
+                onValueChange = { clinicName = it },
+                label = { Text("ชื่อคลินิก/รพ.สัตว์ประจำ") },
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                value = clinicPhone,
+                onValueChange = { clinicPhone = it },
+                label = { Text("เบอร์โทรฉุกเฉินคลินิก") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                value = notes,
+                onValueChange = { notes = it },
+                label = { Text("แพ้ยา / โรคประจำตัว / หมายเหตุ") },
+                minLines = 2,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                TextButton(
+                    onClick = onDismiss,
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("pet_name_input")
-                )
-                SpeciesFilterRow(
-                    selected = species,
-                    onSelected = { species = it },
-                    includeAll = false
-                )
-                OutlinedTextField(
-                    value = breed,
-                    onValueChange = { breed = it },
-                    label = { Text("สายพันธุ์ (ไม่บังคับ)") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = ageText,
-                        onValueChange = { ageText = it },
-                        label = { Text("อายุ") },
-                        placeholder = { Text("เช่น 2 ปี") },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f)
-                    )
-                    OutlinedTextField(
-                        value = weightText,
-                        onValueChange = { weightText = it },
-                        label = { Text("น้ำหนัก (กก.)") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        singleLine = true,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                OutlinedTextField(
-                    value = vaccineDate,
-                    onValueChange = { vaccineDate = it },
-                    label = { Text("วัคซีนล่าสุด") },
-                    placeholder = { Text("เช่น 12 ต.ค. 69") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = fleaDate,
-                    onValueChange = { fleaDate = it },
-                    label = { Text("หยดเห็บหมัด/หนอนหัวใจล่าสุด") },
-                    placeholder = { Text("เช่น 1 ธ.ค. 69") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = dewormDate,
-                    onValueChange = { dewormDate = it },
-                    label = { Text("ถ่ายพยาธิล่าสุด") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = clinicName,
-                    onValueChange = { clinicName = it },
-                    label = { Text("ชื่อคลินิก/รพ.สัตว์ประจำ") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = clinicPhone,
-                    onValueChange = { clinicPhone = it },
-                    label = { Text("เบอร์โทรฉุกเฉินคลินิก") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = notes,
-                    onValueChange = { notes = it },
-                    label = { Text("แพ้ยา / โรคประจำตัว / หมายเหตุ") },
-                    minLines = 2,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = {
-                    val trimmed = name.trim()
-                    if (trimmed.isEmpty()) {
-                        nameError = true
-                        return@Button
-                    }
-                    onSave(
-                        PetProfileEntity(
-                            id = initial?.id ?: 0,
-                            name = trimmed,
-                            species = species.name,
-                            breed = breed.trim(),
-                            ageText = ageText.trim(),
-                            weightKg = weightText.trim().toDoubleOrNull() ?: 0.0,
-                            lastVaccineDate = vaccineDate.trim(),
-                            lastFleaDate = fleaDate.trim(),
-                            lastDewormDate = dewormDate.trim(),
-                            clinicName = clinicName.trim(),
-                            clinicPhone = clinicPhone.trim(),
-                            notes = notes.trim()
+                        .weight(1f)
+                        .height(48.dp)
+                ) { Text("ยกเลิก") }
+                Button(
+                    onClick = {
+                        val trimmed = name.trim()
+                        if (trimmed.isEmpty()) {
+                            nameError = true
+                            return@Button
+                        }
+                        onSave(
+                            PetProfileEntity(
+                                id = initial?.id ?: 0,
+                                name = trimmed,
+                                species = species.name,
+                                breed = breed.trim(),
+                                ageText = ageText.trim(),
+                                weightKg = weightText.trim().toDoubleOrNull() ?: 0.0,
+                                lastVaccineDate = vaccineDate.trim(),
+                                lastFleaDate = fleaDate.trim(),
+                                lastDewormDate = dewormDate.trim(),
+                                clinicName = clinicName.trim(),
+                                clinicPhone = clinicPhone.trim(),
+                                notes = notes.trim()
+                            )
                         )
-                    )
-                },
-                modifier = Modifier.testTag("save_pet_profile_button")
-            ) {
-                Text("บันทึก")
+                    },
+                    shape = RoundedCornerShape(50),
+                    modifier = Modifier
+                        .weight(1.6f)
+                        .height(48.dp)
+                        .testTag("save_pet_profile_button")
+                ) {
+                    Text("บันทึกข้อมูล")
+                }
             }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("ยกเลิก") }
         }
-    )
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -633,7 +665,7 @@ fun CalculatorSubScreen(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .cutePawBackground(),
+            .background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -846,7 +878,7 @@ fun ReferencesSubScreen(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .cutePawBackground(),
+            .background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally

@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -39,17 +41,20 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -97,7 +102,7 @@ fun SymptomLogSubScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .cutePawBackground(),
+                .background(MaterialTheme.colorScheme.background),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 92.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -347,7 +352,7 @@ private fun SymptomLogCard(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 private fun AddSymptomLogDialog(
     petProfiles: List<PetProfileEntity>,
@@ -356,6 +361,7 @@ private fun AddSymptomLogDialog(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val defaultTime = remember {
         SimpleDateFormat("d MMM yy HH:mm", Locale.forLanguageTag("th-TH")).format(Date())
     }
@@ -385,178 +391,206 @@ private fun AddSymptomLogDialog(
         }
     }
 
-    AlertDialog(
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
-        title = { Text("จดบันทึกอาการ", style = MaterialTheme.typography.titleLarge) },
-        text = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                if (petProfiles.isNotEmpty()) {
-                    Text("เลือกน้องจากสมุดบันทึก", style = MaterialTheme.typography.labelMedium)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        petProfiles.forEach { profile ->
-                            FilterChip(
-                                selected = petName == profile.name,
-                                onClick = { petName = profile.name },
-                                label = { Text(profile.name, style = MaterialTheme.typography.labelSmall) }
-                            )
-                        }
-                    }
-                }
-                OutlinedTextField(
-                    value = petName,
-                    onValueChange = { petName = it },
-                    label = { Text("ชื่อน้อง *") },
-                    isError = showError && petName.isBlank(),
-                    singleLine = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("log_pet_name_input")
-                )
+        sheetState = sheetState,
+        containerColor = MaterialTheme.colorScheme.background,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text("จดบันทึกอาการ", style = MaterialTheme.typography.headlineSmall)
 
-                Text("อาการที่พบ (แตะเลือกเร็วหรือพิมพ์เอง)", style = MaterialTheme.typography.labelMedium)
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    quickSymptoms.forEach { preset ->
-                        FilterChip(
-                            selected = symptomTitle == preset,
-                            onClick = {
-                                symptomTitle = preset
-                                showError = false
-                            },
-                            label = { Text(preset, style = MaterialTheme.typography.labelSmall) }
-                        )
-                    }
-                }
-                OutlinedTextField(
-                    value = symptomTitle,
-                    onValueChange = {
-                        symptomTitle = it
-                        showError = false
-                    },
-                    label = { Text("อาการที่สังเกตได้ *") },
-                    isError = showError && symptomTitle.isBlank(),
-                    singleLine = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("log_symptom_title_input")
-                )
-
-                Text("ระดับความรุนแรง", style = MaterialTheme.typography.labelMedium)
+            if (petProfiles.isNotEmpty()) {
+                Text("เลือกน้องจากสมุดบันทึก", style = MaterialTheme.typography.labelMedium)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    SeverityLevel.entries.forEach { level ->
-                        val (bg, fg) = severityColors(level)
+                    petProfiles.forEach { profile ->
                         FilterChip(
-                            selected = severity == level,
-                            onClick = { severity = level },
-                            label = { Text(level.label, style = MaterialTheme.typography.labelSmall) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = bg,
-                                selectedLabelColor = fg
-                            )
+                            selected = petName == profile.name,
+                            onClick = { petName = profile.name },
+                            label = { Text(profile.name, style = MaterialTheme.typography.labelSmall) },
+                            shape = RoundedCornerShape(50)
                         )
                     }
-                }
-
-                OutlinedTextField(
-                    value = dateTimeText,
-                    onValueChange = { dateTimeText = it },
-                    label = { Text("วันและเวลา") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = notes,
-                    onValueChange = { notes = it },
-                    label = { Text("รายละเอียดเพิ่มเติม (สี ปริมาณ อาหารล่าสุด)") },
-                    minLines = 2,
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                if (photoPath.isNotBlank()) {
-                    Box(modifier = Modifier.fillMaxWidth()) {
-                        AsyncImage(
-                            model = File(photoPath),
-                            contentDescription = "รูปอาการที่เลือก",
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(120.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                        )
-                        IconButton(
-                            onClick = { photoPath = "" },
-                            modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .padding(4.dp)
-                        ) {
-                            Surface(
-                                shape = RoundedCornerShape(50),
-                                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Close,
-                                    contentDescription = "ลบรูป",
-                                    modifier = Modifier
-                                        .padding(4.dp)
-                                        .size(18.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-
-                OutlinedButton(
-                    onClick = {
-                        photoPickerLauncher.launch(
-                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                        )
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("pick_symptom_photo_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.AddPhotoAlternate,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(if (photoPath.isBlank()) "แนบรูปถ่ายอาการ (ไม่บังคับ)" else "เปลี่ยนรูปถ่าย")
                 }
             }
-        },
-        confirmButton = {
-            Button(
-                onClick = {
-                    val pName = petName.trim()
-                    val sTitle = symptomTitle.trim()
-                    if (pName.isEmpty() || sTitle.isEmpty()) {
-                        showError = true
-                        return@Button
-                    }
-                    onSave(
-                        SymptomLogEntity(
-                            petName = pName,
-                            symptomTitle = sTitle,
-                            severity = severity.name,
-                            dateTimeText = dateTimeText.trim().ifBlank { defaultTime },
-                            notes = notes.trim(),
-                            photoPath = photoPath
+            OutlinedTextField(
+                value = petName,
+                onValueChange = { petName = it },
+                label = { Text("ชื่อน้อง *") },
+                isError = showError && petName.isBlank(),
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("log_pet_name_input")
+            )
+
+            Text("อาการที่พบ (แตะเลือกเร็วหรือพิมพ์เอง)", style = MaterialTheme.typography.labelMedium)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                quickSymptoms.forEach { preset ->
+                    FilterChip(
+                        selected = symptomTitle == preset,
+                        onClick = {
+                            symptomTitle = preset
+                            showError = false
+                        },
+                        label = { Text(preset, style = MaterialTheme.typography.labelSmall) },
+                        shape = RoundedCornerShape(50)
+                    )
+                }
+            }
+            OutlinedTextField(
+                value = symptomTitle,
+                onValueChange = {
+                    symptomTitle = it
+                    showError = false
+                },
+                label = { Text("อาการที่สังเกตได้ *") },
+                isError = showError && symptomTitle.isBlank(),
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("log_symptom_title_input")
+            )
+
+            Text("ระดับความรุนแรง", style = MaterialTheme.typography.labelMedium)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                SeverityLevel.entries.forEach { level ->
+                    val (bg, fg) = severityColors(level)
+                    FilterChip(
+                        selected = severity == level,
+                        onClick = { severity = level },
+                        label = { Text(level.label, style = MaterialTheme.typography.labelSmall) },
+                        shape = RoundedCornerShape(50),
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = bg,
+                            selectedLabelColor = fg
                         )
                     )
+                }
+            }
+
+            OutlinedTextField(
+                value = dateTimeText,
+                onValueChange = { dateTimeText = it },
+                label = { Text("วันและเวลา") },
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                value = notes,
+                onValueChange = { notes = it },
+                label = { Text("รายละเอียดเพิ่มเติม (สี ปริมาณ อาหารล่าสุด)") },
+                minLines = 2,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            if (photoPath.isNotBlank()) {
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    AsyncImage(
+                        model = File(photoPath),
+                        contentDescription = "รูปอาการที่เลือก",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(140.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                    )
+                    IconButton(
+                        onClick = { photoPath = "" },
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(6.dp)
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Close,
+                                contentDescription = "ลบรูป",
+                                modifier = Modifier
+                                    .padding(4.dp)
+                                    .size(18.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            OutlinedButton(
+                onClick = {
+                    photoPickerLauncher.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    )
                 },
-                modifier = Modifier.testTag("save_symptom_log_button")
-            ) { Text("บันทึก") }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("ยกเลิก") }
+                shape = RoundedCornerShape(50),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .testTag("pick_symptom_photo_button")
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.AddPhotoAlternate,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(if (photoPath.isBlank()) "แนบรูปถ่ายอาการ (ไม่บังคับ)" else "เปลี่ยนรูปถ่าย")
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                TextButton(
+                    onClick = onDismiss,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp)
+                ) { Text("ยกเลิก") }
+                Button(
+                    onClick = {
+                        val pName = petName.trim()
+                        val sTitle = symptomTitle.trim()
+                        if (pName.isEmpty() || sTitle.isEmpty()) {
+                            showError = true
+                            return@Button
+                        }
+                        onSave(
+                            SymptomLogEntity(
+                                petName = pName,
+                                symptomTitle = sTitle,
+                                severity = severity.name,
+                                dateTimeText = dateTimeText.trim().ifBlank { defaultTime },
+                                notes = notes.trim(),
+                                photoPath = photoPath
+                            )
+                        )
+                    },
+                    shape = RoundedCornerShape(50),
+                    modifier = Modifier
+                        .weight(1.6f)
+                        .height(48.dp)
+                        .testTag("save_symptom_log_button")
+                ) { Text("บันทึกอาการ") }
+            }
         }
-    )
+    }
 }

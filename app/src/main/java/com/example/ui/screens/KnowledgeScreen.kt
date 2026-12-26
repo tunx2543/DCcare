@@ -1,6 +1,5 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -45,7 +44,7 @@ import com.example.ui.components.PetSearchBar
 import com.example.ui.components.SpeciesFilterRow
 import com.example.ui.components.SpeciesPill
 import com.example.ui.components.StatusPill
-import com.example.ui.components.cutePawBackground
+import com.example.ui.components.knowledgeCategoryVector
 import com.example.ui.viewmodel.PetCareUiState
 
 @Composable
@@ -63,7 +62,7 @@ fun KnowledgeScreen(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .cutePawBackground(),
+            .background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -104,9 +103,18 @@ fun KnowledgeScreen(
                             selected = selected,
                             onClick = { onCategorySelected(category) },
                             label = { Text(category.label, style = MaterialTheme.typography.labelMedium) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = knowledgeCategoryVector(category),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                                selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary,
+                                iconColor = MaterialTheme.colorScheme.primary
                             ),
                             shape = RoundedCornerShape(50),
                             modifier = Modifier.testTag("category_chip_${category.name.lowercase()}")
@@ -151,9 +159,9 @@ fun ArticleListCard(
 ) {
     Card(
         onClick = onClick,
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp),
         modifier = modifier
             .fillMaxWidth()
             .testTag("article_card_${article.id}")
@@ -184,7 +192,8 @@ fun ArticleListCard(
                     StatusPill(
                         text = article.category.label,
                         backgroundColor = MaterialTheme.colorScheme.surfaceVariant,
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        icon = knowledgeCategoryVector(article.category)
                     )
                 }
                 Text(

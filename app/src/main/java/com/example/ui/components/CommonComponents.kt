@@ -73,9 +73,9 @@ import kotlin.math.sin
  */
 fun Modifier.cutePawBackground(): Modifier = composed {
     val bgColor = MaterialTheme.colorScheme.background
-    val pawColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.055f)
-    val dotColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.075f)
-    val warmDotColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.07f)
+    val pawColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.038f)
+    val dotColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.052f)
+    val warmDotColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.048f)
 
     this
         .background(bgColor)

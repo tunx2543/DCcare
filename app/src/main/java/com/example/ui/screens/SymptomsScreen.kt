@@ -1,9 +1,7 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -22,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.HistoryEdu
-import androidx.compose.material.icons.rounded.MedicalServices
 import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Card
@@ -37,7 +34,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -45,13 +41,15 @@ import com.example.data.model.PetSpecies
 import com.example.data.model.SeverityLevel
 import com.example.data.model.SymptomGuide
 import com.example.ui.components.BookmarkIconButton
+import com.example.ui.components.CategoryImageBadge
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.PetSearchBar
 import com.example.ui.components.SpeciesFilterRow
 import com.example.ui.components.SpeciesPill
 import com.example.ui.components.StatusPill
-import com.example.ui.components.cutePawBackground
 import com.example.ui.components.severityColors
+import com.example.ui.components.symptomBodySystemIcon
+import com.example.ui.components.symptomImageRes
 import com.example.ui.viewmodel.PetCareUiState
 
 @Composable
@@ -70,7 +68,7 @@ fun SymptomsScreen(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .cutePawBackground(),
+            .background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -209,9 +207,9 @@ fun SymptomListCard(
     val (bg, fg) = severityColors(symptom.severity)
     Card(
         onClick = onClick,
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp),
         modifier = modifier
             .fillMaxWidth()
             .testTag("symptom_card_${symptom.id}")
@@ -223,21 +221,14 @@ fun SymptomListCard(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(38.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(bg),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.MedicalServices,
-                        contentDescription = null,
-                        tint = fg,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.width(10.dp))
+                CategoryImageBadge(
+                    resId = symptomImageRes(symptom.id, symptom.bodySystem),
+                    contentDescription = symptom.name,
+                    size = 58.dp,
+                    shape = RoundedCornerShape(18.dp),
+                    shadowElevation = 1.dp
+                )
+                Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -250,12 +241,23 @@ fun SymptomListCard(
                         )
                         SpeciesPill(species = symptom.species)
                     }
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = symptom.bodySystem,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = symptomBodySystemIcon(symptom.bodySystem),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(13.dp)
+                        )
+                        Text(
+                            text = symptom.bodySystem,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
                 BookmarkIconButton(
                     isBookmarked = isBookmarked,

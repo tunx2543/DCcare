@@ -91,7 +91,7 @@ private val mainDestinations = listOf(
 @Composable
 fun PetCareApp(viewModel: PetCareViewModel) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val isDetailOpen = state.activeArticle != null || state.activeSymptom != null
+    val isDetailOpen = state.activeArticle != null || state.activeSymptom != null || state.showUnifiedSearch
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val useRail = maxWidth >= 600.dp
@@ -212,11 +212,26 @@ private fun PetCareContent(
     val activeSymptom = state.activeSymptom
 
     Crossfade(
-        targetState = Triple(activeArticle?.id, activeSymptom?.id, state.selectedTab),
+        targetState = Triple(activeArticle?.id ?: if (state.showUnifiedSearch) "__search__" else null, activeSymptom?.id, state.selectedTab),
         animationSpec = tween(durationMillis = 180),
         label = "screen_crossfade"
     ) { (articleId, symptomId, tab) ->
         when {
+            articleId == "__search__" -> com.example.ui.screens.UnifiedSearchScreen(
+                state = state,
+                query = state.unifiedSearchQuery,
+                onQueryChange = viewModel::updateUnifiedSearchQuery,
+                onBack = viewModel::closeUnifiedSearch,
+                onArticleClick = {
+                    viewModel.closeUnifiedSearch()
+                    viewModel.openArticle(it)
+                },
+                onSymptomClick = {
+                    viewModel.closeUnifiedSearch()
+                    viewModel.openSymptom(it)
+                }
+            )
+
             articleId != null && activeArticle != null -> ArticleDetailScreen(
                 article = activeArticle,
                 isBookmarked = activeArticle.id in state.bookmarkedIds,
@@ -239,7 +254,8 @@ private fun PetCareContent(
                 onArticleClick = viewModel::openArticle,
                 onSymptomClick = viewModel::openSymptom,
                 onNextTip = viewModel::nextDailyTip,
-                onOpenThemePicker = viewModel::openThemePicker
+                onOpenThemePicker = viewModel::openThemePicker,
+                onOpenSearch = viewModel::openUnifiedSearch
             )
 
             tab == MainTab.SYMPTOMS -> SymptomsScreen(

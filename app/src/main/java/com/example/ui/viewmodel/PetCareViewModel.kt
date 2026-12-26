@@ -72,6 +72,8 @@ data class PetCareUiState(
     val selectedTheme: PetAppTheme = PetAppTheme.PAW_PEACH,
     val selectedThemeMode: AppThemeMode = AppThemeMode.SYSTEM,
     val showThemePicker: Boolean = false,
+    val showUnifiedSearch: Boolean = false,
+    val unifiedSearchQuery: String = "",
     val calcSpecies: PetSpecies = PetSpecies.DOG,
     val calcWeightKg: Float = 5.0f,
     val calcLifeStage: PetLifeStage = PetLifeStage.ADULT_INDOOR,
@@ -321,5 +323,17 @@ class PetCareViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             themePreferences.setMode(mode)
         }
+    }
+
+    fun openUnifiedSearch() {
+        localState.value = localState.value.copy(showUnifiedSearch = true)
+    }
+
+    fun closeUnifiedSearch() {
+        localState.value = localState.value.copy(showUnifiedSearch = false)
+    }
+
+    fun updateUnifiedSearchQuery(query: String) {
+        localState.value = localState.value.copy(unifiedSearchQuery = query)
     }
 }

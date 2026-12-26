@@ -54,11 +54,13 @@ import com.example.data.model.PetArticle
 import com.example.data.model.SeverityLevel
 import com.example.data.model.SymptomGuide
 import com.example.ui.components.BookmarkIconButton
+import com.example.ui.components.CategoryImageBadge
 import com.example.ui.components.LocalDrawableImage
 import com.example.ui.components.SpeciesPill
 import com.example.ui.components.StatusPill
-import com.example.ui.components.cutePawBackground
 import com.example.ui.components.severityColors
+import com.example.ui.components.symptomBodySystemIcon
+import com.example.ui.components.symptomImageRes
 import com.example.util.PetIntents
 
 @Composable
@@ -75,7 +77,7 @@ fun ArticleDetailScreen(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .cutePawBackground(),
+            .background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(bottom = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -219,9 +221,9 @@ fun ArticleDetailScreen(
                     // Sections
                     article.sections.forEach { section ->
                         Surface(
-                            shape = RoundedCornerShape(18.dp),
+                            shape = RoundedCornerShape(20.dp),
                             color = MaterialTheme.colorScheme.surface,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                            shadowElevation = 0.5.dp
                         ) {
                             Column(
                                 modifier = Modifier
@@ -290,7 +292,7 @@ fun SymptomDetailScreen(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .cutePawBackground(),
+            .background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(bottom = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -364,11 +366,12 @@ fun SymptomDetailScreen(
                                 .padding(16.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.LocalHospital,
-                                contentDescription = null,
-                                tint = sevFg,
-                                modifier = Modifier.size(30.dp)
+                            CategoryImageBadge(
+                                resId = symptomImageRes(symptom.id, symptom.bodySystem),
+                                contentDescription = symptom.name,
+                                size = 58.dp,
+                                shape = RoundedCornerShape(18.dp),
+                                shadowElevation = 1.dp
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
@@ -416,7 +419,8 @@ fun SymptomDetailScreen(
                         StatusPill(
                             text = symptom.bodySystem,
                             backgroundColor = MaterialTheme.colorScheme.surfaceVariant,
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            icon = symptomBodySystemIcon(symptom.bodySystem)
                         )
                     }
 
@@ -478,9 +482,9 @@ private fun SymptomSectionCard(
     surfaceTint: Color = MaterialTheme.colorScheme.surface
 ) {
     Surface(
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(20.dp),
         color = surfaceTint,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        shadowElevation = 0.5.dp
     ) {
         Column(
             modifier = Modifier

@@ -1,8 +1,8 @@
 package com.example.ui.screens
 
+import androidx.annotation.DrawableRes
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,22 +26,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Bookmark
-import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Dangerous
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.HealthAndSafety
-import androidx.compose.material.icons.rounded.HistoryEdu
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.LocationOn
-import androidx.compose.material.icons.rounded.NoFood
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.Pets
 import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.Vaccines
-import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -62,7 +53,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -79,13 +69,16 @@ import com.example.data.model.PetLifeStage
 import com.example.data.model.PetSpecies
 import com.example.data.model.SymptomGuide
 import com.example.data.model.VaccineScheduleItem
+import com.example.ui.components.CategoryImageBadge
 import com.example.ui.components.EmptyStateCard
 import com.example.ui.components.PetSearchBar
 import com.example.ui.components.SpeciesFilterRow
 import com.example.ui.components.SpeciesPill
 import com.example.ui.components.StatusPill
 import com.example.ui.components.cutePawBackground
+import com.example.ui.components.firstAidTopicIcon
 import com.example.ui.components.foodSafetyColors
+import com.example.ui.components.foodTopicIcon
 import com.example.ui.components.severityColors
 import com.example.ui.viewmodel.PetCareUiState
 import com.example.ui.viewmodel.ToolSubScreen
@@ -263,109 +256,103 @@ private fun ToolsHubView(
         }
 
         item {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .widthIn(max = 720.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                ToolHubCard(
-                    title = "ธีมสีสไตล์น้องหมาแมว",
-                    subtitle = "กำลังใช้: $activeThemeName • แตะเพื่อเปลี่ยนโทนสีและโหมดมืด/สว่าง",
-                    icon = Icons.Rounded.Palette,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    iconTint = MaterialTheme.colorScheme.primary,
-                    onClick = onOpenThemePicker,
-                    testTag = "tool_theme_picker"
+            GroupedToolsSection(
+                title = "ดูแลน้องประจำวัน",
+                rows = listOf(
+                    ToolHubRowData(
+                        title = "สมุดบันทึกน้องหมาแมว",
+                        subtitle = if (petCount > 0) "บันทึกแล้ว $petCount ตัว" else "จดวัคซีน น้ำหนัก เบอร์คลินิก",
+                        iconRes = R.drawable.img_icon_diary,
+                        onClick = { onOpenSubScreen(ToolSubScreen.PET_PROFILES) },
+                        testTag = "tool_pet_profiles"
+                    ),
+                    ToolHubRowData(
+                        title = "บันทึกอาการย้อนหลัง",
+                        subtitle = if (logCount > 0) "จดไว้แล้ว $logCount รายการ" else "จดอาการพร้อมรูปถ่ายไว้ให้หมอดู",
+                        iconRes = R.drawable.img_icon_log,
+                        onClick = { onOpenSubScreen(ToolSubScreen.SYMPTOM_LOG) },
+                        testTag = "tool_symptom_log"
+                    ),
+                    ToolHubRowData(
+                        title = "คำนวณน้ำ & พลังงานต่อวัน",
+                        subtitle = "ประเมินจากน้ำหนักและช่วงวัย",
+                        iconRes = R.drawable.img_icon_calc,
+                        onClick = { onOpenSubScreen(ToolSubScreen.CALCULATOR) },
+                        testTag = "tool_calculator"
+                    )
                 )
-                ToolHubCard(
-                    title = "สมุดบันทึกน้องหมาแมว",
-                    subtitle = if (petCount > 0) "บันทึกแล้ว $petCount ตัว • ดูวันวัคซีนและเบอร์คลินิกประจำ" else "จดชื่อ น้ำหนัก วันฉีดวัคซีน เห็บหมัด และเบอร์คลินิก",
-                    icon = Icons.Rounded.Pets,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    iconTint = MaterialTheme.colorScheme.primary,
-                    onClick = { onOpenSubScreen(ToolSubScreen.PET_PROFILES) },
-                    testTag = "tool_pet_profiles"
+            )
+        }
+
+        item {
+            GroupedToolsSection(
+                title = "คู่มือความปลอดภัย",
+                rows = listOf(
+                    ToolHubRowData(
+                        title = "ค้นหาโรงพยาบาลสัตว์ใกล้ฉัน",
+                        subtitle = "เปิดแผนที่คลินิกและ รพ.สัตว์ 24 ชม.",
+                        iconRes = R.drawable.img_icon_clinic,
+                        onClick = { PetIntents.openNearbyVetMap(context) },
+                        testTag = "tool_nearby_vet"
+                    ),
+                    ToolHubRowData(
+                        title = "เช็กอาหารปลอดภัย / ต้องห้าม",
+                        subtitle = "$foodCount รายการอาหารที่กินได้และเป็นพิษ",
+                        iconRes = R.drawable.img_icon_food,
+                        onClick = { onOpenSubScreen(ToolSubScreen.FOOD_SAFETY) },
+                        testTag = "tool_food_safety"
+                    ),
+                    ToolHubRowData(
+                        title = "ตารางวัคซีนและการถ่ายพยาธิ",
+                        subtitle = "แนวทางสำหรับสุนัขและแมวทุกช่วงวัย",
+                        iconRes = R.drawable.img_icon_vaccine,
+                        onClick = { onOpenSubScreen(ToolSubScreen.VACCINES) },
+                        testTag = "tool_vaccines"
+                    ),
+                    ToolHubRowData(
+                        title = "คู่มือปฐมพยาบาลฉุกเฉิน",
+                        subtitle = "$firstAidCount แนวทางรับมือเหตุฉุกเฉิน",
+                        iconRes = R.drawable.img_icon_first_aid,
+                        onClick = { onOpenSubScreen(ToolSubScreen.FIRST_AID) },
+                        testTag = "tool_first_aid"
+                    )
                 )
-                ToolHubCard(
-                    title = "บันทึกอาการย้อนหลัง",
-                    subtitle = if (logCount > 0) "จดไว้แล้ว $logCount รายการ • แนบรูปถ่ายไว้ยื่นให้หมอดู" else "จดเวลาอาเจียน ท้องเสีย ซึม พร้อมรูปถ่ายและแชร์ให้หมอได้",
-                    icon = Icons.Rounded.HistoryEdu,
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    iconTint = MaterialTheme.colorScheme.secondary,
-                    onClick = { onOpenSubScreen(ToolSubScreen.SYMPTOM_LOG) },
-                    testTag = "tool_symptom_log"
+            )
+        }
+
+        item {
+            GroupedToolsSection(
+                title = "ส่วนตัวและตั้งค่า",
+                rows = listOf(
+                    ToolHubRowData(
+                        title = "รายการที่บันทึกไว้",
+                        subtitle = if (bookmarkCount > 0) "บันทึกไว้ $bookmarkCount รายการ" else "เก็บไว้อ่านออฟไลน์ได้ทันที",
+                        iconRes = R.drawable.img_icon_bookmarks,
+                        onClick = { onOpenSubScreen(ToolSubScreen.BOOKMARKS) },
+                        testTag = "tool_bookmarks"
+                    ),
+                    ToolHubRowData(
+                        title = "ธีมสีสไตล์น้องหมาแมว",
+                        subtitle = "กำลังใช้: $activeThemeName",
+                        iconRes = R.drawable.img_icon_theme,
+                        onClick = onOpenThemePicker,
+                        testTag = "tool_theme_picker"
+                    ),
+                    ToolHubRowData(
+                        title = "แหล่งอ้างอิงที่เชื่อถือได้",
+                        subtitle = "$refCount องค์กรสัตวแพทย์ที่ใช้อ้างอิง",
+                        iconRes = R.drawable.img_icon_sources,
+                        onClick = { onOpenSubScreen(ToolSubScreen.REFERENCES) },
+                        testTag = "tool_references"
+                    )
                 )
-                ToolHubCard(
-                    title = "ค้นหาโรงพยาบาลสัตว์ใกล้ฉัน",
-                    subtitle = "เปิดแผนที่ค้นหาคลินิกและโรงพยาบาลสัตว์ 24 ชม. รอบตัว",
-                    icon = Icons.Rounded.LocationOn,
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                    iconTint = MaterialTheme.colorScheme.error,
-                    onClick = { PetIntents.openNearbyVetMap(context) },
-                    testTag = "tool_nearby_vet"
-                )
-                ToolHubCard(
-                    title = "คำนวณน้ำ & พลังงานต่อวัน",
-                    subtitle = "ประเมินปริมาณน้ำดื่มและแคลอรีที่เหมาะสมจากน้ำหนักตัว",
-                    icon = Icons.Rounded.Calculate,
-                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                    iconTint = MaterialTheme.colorScheme.tertiary,
-                    onClick = { onOpenSubScreen(ToolSubScreen.CALCULATOR) },
-                    testTag = "tool_calculator"
-                )
-                ToolHubCard(
-                    title = "เช็กอาหารปลอดภัย / ต้องห้าม",
-                    subtitle = "รวบรวม $foodCount รายการอาหารที่หมาแมวกินได้และเป็นพิษ",
-                    icon = Icons.Rounded.NoFood,
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    iconTint = MaterialTheme.colorScheme.secondary,
-                    onClick = { onOpenSubScreen(ToolSubScreen.FOOD_SAFETY) },
-                    testTag = "tool_food_safety"
-                )
-                ToolHubCard(
-                    title = "ตารางวัคซีนและการถ่ายพยาธิ",
-                    subtitle = "แนวทางฉีดวัคซีนสุนัขและแมวตั้งแต่วัยเด็กจนถึงประจำปี",
-                    icon = Icons.Rounded.Vaccines,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    iconTint = MaterialTheme.colorScheme.primary,
-                    onClick = { onOpenSubScreen(ToolSubScreen.VACCINES) },
-                    testTag = "tool_vaccines"
-                )
-                ToolHubCard(
-                    title = "คู่มือปฐมพยาบาลฉุกเฉิน",
-                    subtitle = "$firstAidCount แนวทางรับมือเบื้องต้นก่อนพาไปโรงพยาบาลสัตว์",
-                    icon = Icons.Rounded.HealthAndSafety,
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                    iconTint = MaterialTheme.colorScheme.error,
-                    onClick = { onOpenSubScreen(ToolSubScreen.FIRST_AID) },
-                    testTag = "tool_first_aid"
-                )
-                ToolHubCard(
-                    title = "รายการที่บันทึกไว้",
-                    subtitle = if (bookmarkCount > 0) "บันทึกไว้ $bookmarkCount รายการ อ่านได้แม้ไม่มีอินเทอร์เน็ต" else "ยังไม่มีรายการที่บันทึก กดไอคอนคั่นหน้าเพื่อเก็บไว้อ่าน",
-                    icon = Icons.Rounded.Bookmark,
-                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                    iconTint = MaterialTheme.colorScheme.tertiary,
-                    onClick = { onOpenSubScreen(ToolSubScreen.BOOKMARKS) },
-                    testTag = "tool_bookmarks"
-                )
-                ToolHubCard(
-                    title = "แหล่งอ้างอิงที่เชื่อถือได้",
-                    subtitle = "รวบรวม $refCount องค์กรสัตวแพทย์และมหาวิทยาลัยที่ใช้อ้างอิง",
-                    icon = Icons.Rounded.VerifiedUser,
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    iconTint = MaterialTheme.colorScheme.primary,
-                    onClick = { onOpenSubScreen(ToolSubScreen.REFERENCES) },
-                    testTag = "tool_references"
-                )
-            }
+            )
         }
 
         item {
             Surface(
                 shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant,
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f),
                 modifier = Modifier
                     .fillMaxWidth()
                     .widthIn(max = 720.dp)
@@ -378,10 +365,10 @@ private fun ToolsHubView(
                         imageVector = Icons.Rounded.Info,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(22.dp)
+                        modifier = Modifier.size(20.dp)
                     )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
                             text = stringResource(R.string.disclaimer_title),
                             style = MaterialTheme.typography.titleSmall,
@@ -401,64 +388,87 @@ private fun ToolsHubView(
     }
 }
 
+private data class ToolHubRowData(
+    val title: String,
+    val subtitle: String,
+    @DrawableRes val iconRes: Int,
+    val onClick: () -> Unit,
+    val testTag: String
+)
+
 @Composable
-private fun ToolHubCard(
+private fun GroupedToolsSection(
     title: String,
-    subtitle: String,
-    icon: ImageVector,
-    containerColor: Color,
-    iconTint: Color,
-    onClick: () -> Unit,
-    testTag: String
+    rows: List<ToolHubRowData>
 ) {
-    Card(
-        onClick = onClick,
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .testTag(testTag)
+            .widthIn(max = 720.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 6.dp)
+        )
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surface,
+            shadowElevation = 0.5.dp,
+            modifier = Modifier.fillMaxWidth()
         ) {
-            Box(
-                modifier = Modifier
-                    .size(52.dp)
-                    .clip(CircleShape)
-                    .background(containerColor),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = title,
-                    tint = iconTint,
-                    modifier = Modifier.size(26.dp)
-                )
+            Column(modifier = Modifier.fillMaxWidth()) {
+                rows.forEachIndexed { index, row ->
+                    Surface(
+                        onClick = row.onClick,
+                        color = Color.Transparent,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag(row.testTag)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            CategoryImageBadge(
+                                resId = row.iconRes,
+                                contentDescription = row.title,
+                                size = 48.dp,
+                                shape = RoundedCornerShape(16.dp),
+                                shadowElevation = 1.dp
+                            )
+                            Spacer(modifier = Modifier.width(14.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = row.title,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = row.subtitle,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    if (index < rows.lastIndex) {
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+                            modifier = Modifier.padding(start = 76.dp, end = 14.dp)
+                        )
+                    }
+                }
             }
-            Spacer(modifier = Modifier.width(14.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 }
@@ -512,7 +522,7 @@ private fun FoodSafetySubScreen(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .cutePawBackground(),
+            .background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -594,9 +604,9 @@ private fun FoodItemCard(
     }
 
     Card(
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
@@ -605,20 +615,20 @@ private fun FoodItemCard(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Box(
                     modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(14.dp))
                         .background(bg),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = icon,
+                        imageVector = foodTopicIcon(food.id),
                         contentDescription = food.safety.label,
                         tint = fg,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(22.dp)
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
@@ -628,7 +638,7 @@ private fun FoodItemCard(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        StatusPill(text = food.safety.label, backgroundColor = bg, contentColor = fg)
+                        StatusPill(text = food.safety.label, backgroundColor = bg, contentColor = fg, icon = icon)
                         SpeciesPill(species = food.species)
                     }
                 }
@@ -686,7 +696,7 @@ private fun VaccinesSubScreen(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .cutePawBackground(),
+            .background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -713,9 +723,9 @@ private fun VaccinesSubScreen(
 
         items(items, key = { it.id }) { item ->
             Card(
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .widthIn(max = 720.dp)
@@ -795,7 +805,7 @@ private fun FirstAidSubScreen(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .cutePawBackground(),
+            .background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -820,9 +830,9 @@ private fun FirstAidSubScreen(
             val (bg, fg) = severityColors(guide.urgency)
             Card(
                 onClick = { expanded = !expanded },
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .widthIn(max = 720.dp)
@@ -830,6 +840,21 @@ private fun FirstAidSubScreen(
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(46.dp)
+                                .clip(RoundedCornerShape(15.dp))
+                                .background(bg),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = firstAidTopicIcon(guide.id),
+                                contentDescription = guide.title,
+                                tint = fg,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             StatusPill(
                                 text = guide.urgency.label,
@@ -930,7 +955,7 @@ private fun BookmarksSubScreen(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .cutePawBackground(),
+            .background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
