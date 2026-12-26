@@ -45,9 +45,10 @@ jobs:
       - name: Restore permanent signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
         run: |
           echo "$KEYSTORE_BASE64" | base64 --decode > my-upload-key.jks
-          keytool -list -keystore my-upload-key.jks -storepass "${{ secrets.STORE_PASSWORD }}" -alias upload
+          keytool -list -keystore my-upload-key.jks -storepass "$STORE_PASSWORD" -alias upload
 
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
@@ -63,7 +64,7 @@ jobs:
         run: |
           APK=$(find app/build/outputs/apk/release -name '*.apk' -print -quit)
           test -n "$APK"
-          apksigner verify --verbose "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
 
       - name: Upload signed APK artifact
         uses: actions/upload-artifact@v4
